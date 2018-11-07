@@ -90,17 +90,25 @@ Creates an agent and returns its data, hash, and any errors.
 
 ### `getOwnedResources`: `function`
 
-Returns the resources belonging to the specified agents.
+Returns the resources belonging to the specified agents.  _The "ownership" terminology is deprecated and will be replaced by agent resource roles._
 
-**_TODO_**
+- to call: POST /agents/getOwnedResources/
+- argument: `object`
+  - [`Hash`](#hashtype-type)`<`[`EconomicAgent`](#economicagent-class-extends-vfobject)`>`[] `agents`: the agents whose resources should be catalogued.
+  - (optional) [`Hash`](#hashtype-type)`<`[`ResourceClassification`](#resourceclassification-class-extends-vfobject)`>`[] `types`: a list of classifications.  Only resources classified as one of these will be included.
+- returns: dictionary [`Hash`](#hashtype-type)`<`[`EconomicAgent`](#economicagent-class-extends-vfobject)`>`: a hash from `agents`.  All valid agents from `agents` should be included.
+  - dictionary [`Hash`](#hashtype-type)`<`[`ResourceClassification`](#resourceclassification-class-extends-vfobject)`>`: a resource classification hash.  Child elements under this key belong to this classification.  If the given agent is not the owner of one or more resources of this class, the key will be missing.
+    - [`Hash`](#hashtype-type)`<`[`EconomicResource`](#economicresource-class-extends-vfobject)`>`[]
 
 ## `resources` module
 
 ### `ResourceClassification`: `class extends` [`VfObject`](#vfobject-class)
 
-Stub class.  Give it `VfObject` properties like `name` and `note` to keep the hash unique.  No additional properties.
+A categorization of resources.  Mostly nominal.
 
-_TODO: There probably ought to be a default unit.  But right now, there is none._
+**Properties**
+- `string` `defaultUnits`: a resource instance will have these units by default.
+- link [`CrudResponse`](#crudresponset-class)`<`[`EconomicResource`](#economicresource-class-extends-vfobject)`>` `classifies`
 
 ### `EconomicResource`: `class extends` [`VfObject`](#vfobject-class)
 
@@ -110,22 +118,42 @@ Represents an observed quantity of some resource.
 - [`QuantityValue`](#quantityvalue-struct) `currentQuantity`: as of the last calculation, this is how much of the resource there is.
 - [`Hash`](#hash-type)`<`[`ResourceClassification`](#resourceclassification-class-extends-vfobject)`>` `resourceClassifiedAs`: The resource classification that describes this resource (though not implemented in any meaningful way)
 - (optional) [`Hash`](#hash-type)`<EconomicResource>` `underlyingResource`: Not implemented in a meaningful way.
+  - reciprocal link: `underlies`
 - (optional) [`Hash`](#hash-type)`<EconomicResource>` `contains`: Not implemented in a meaningful way.
+  - reciprocal link: `inside`
 - (optional) `string` `trackingIdentifier`: An identifier for tracking.  Like a serial number or batch number.
 - [`Date`](#date-type) `quantityLastCalculated`: The `currentQuantity` is from this moment.  If there are events that affect it more recently, the `currentQuantity` is no longer valid.  Any method returning a resource will check on this, so don't worry about it.
 - (temporary) [`Hash`](#hash-type)`<`[`EconomicAgent`](#economicagent-class-extends-vfobject)`>` `owner`: The Agent who owns the resource.  This is for temporary use until ValueFlows explores Agent Resource Roles more precisely.
 
-### `createResourceClass`: `function`
-**_TODO_**
+### `createResourceClassification`: `function`
+Creates a resource classification.
 
-### `createResource`: `function`
-**_TODO_**
+- to call: POST /resources/createResourceClassification
+- argument: [`ResourceClassification`](#resourceclassification-class-extends-vfobject)
+- returns: [`CrudResponse`](#crudresponset-class)`<`[`ResourceClassification`](#resourceclassification-class-extends-vfobject)`>`
+
+### `createEconomicResource`: `function`
+Create a resource.
+
+- to call: POST /resources/createEconomicResource/
+- argument: [`EconomicResource`](#economicresource-class-extends-vfobject)
+- returns: [`CrudResponse`](#crudresponset-class)`<`[`EconomicResource`](#economicresource-class-extends-vfobject)`>`
 
 ### `getResourcesInClass`: `function`
-**_TODO_**
+Get a list hashes of all resources belonging to a classification.
+
+- to call: POST /resources/getResourcesInClass/
+- argument: `object`
+  - [`Hash`](#hashtype-type)`<`[`ResourceClassification`](#resourceclassification-class-extends-vfobject)`>` `classification`: The classification whose instances should be returned.
+- returns: [`Hash`](#hashtype-type)`<`[`EconomicResource`](#economicresource-class-extends-vfobject)`>`[]
 
 ### `getAffectingEvents`: `function`
-**_TODO_**
+Get the hashes of all events that have affected a single resource.
+
+- to call: POST /resources/getaffectingevents/
+- argument: `object`
+  - [`Hash`](#hashtype-type)`<`[`EconomicResource`](#economicresource-class-extends-vfobject)`>` `resource`: The hash of the resource to trace.
+ - returns [`Hash`](#hashtype-type)`<`[`EconomicEvent`](#economicevent-class-extends-vfobject)`>`[]
 
 ## `events` module
 
